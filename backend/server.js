@@ -3,12 +3,14 @@ console.log("MONGO_URI:", process.env.MONGO_URI);
 const express = require("express");
 const connectDB = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
+const vehicleRoutes = require("./routes/vehicleRoutes");
 const app = express();
 
 connectDB();
 
 app.use(express.json());
 app.use("/api/auth", authRoutes);
+app.use("/api/vehicles", vehicleRoutes);
 app.get("/", (req, res) => {
   res.send("TransitOps API Running");
 });
