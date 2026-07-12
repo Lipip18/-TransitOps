@@ -1,28 +1,43 @@
 const express = require("express");
 
+const router = express.Router();
+
 const {
+  createDriver,
   getDrivers,
   getDriverById,
-  createDriver,
   updateDriver,
   deleteDriver,
 } = require("../controllers/driverController");
 
 const {
   protect,
+  authorize,
 } = require("../middleware/authMiddleware");
 
-const router = express.Router();
+router.get("/", protect, getDrivers);
 
-router
-  .route("/")
-  .get(protect, getDrivers)
-  .post(protect, createDriver);
+router.get("/:id", protect, getDriverById);
 
-router
-  .route("/:id")
-  .get(protect, getDriverById)
-  .put(protect, updateDriver)
-  .delete(protect, deleteDriver);
+router.post(
+  "/",
+  protect,
+  authorize("Fleet Manager"),
+  createDriver
+);
+
+router.put(
+  "/:id",
+  protect,
+  authorize("Fleet Manager"),
+  updateDriver
+);
+
+router.delete(
+  "/:id",
+  protect,
+  authorize("Fleet Manager"),
+  deleteDriver
+);
 
 module.exports = router;

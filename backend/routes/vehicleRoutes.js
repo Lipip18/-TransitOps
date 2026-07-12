@@ -1,28 +1,45 @@
 const express = require("express");
 
+const router = express.Router();
+
 const {
+  createVehicle,
   getVehicles,
   getVehicleById,
-  createVehicle,
   updateVehicle,
   deleteVehicle,
 } = require("../controllers/vehicleController");
 
 const {
   protect,
+  authorize,
 } = require("../middleware/authMiddleware");
 
-const router = express.Router();
+// Everyone logged in can view vehicles
+router.get("/", protect, getVehicles);
 
-router
-  .route("/")
-  .get(protect, getVehicles)
-  .post(protect, createVehicle);
+router.get("/:id", protect, getVehicleById);
 
-router
-  .route("/:id")
-  .get(protect, getVehicleById)
-  .put(protect, updateVehicle)
-  .delete(protect, deleteVehicle);
+// Only Fleet Manager can modify vehicles
+router.post(
+  "/",
+  protect,
+  authorize("Fleet Manager"),
+  createVehicle
+);
+
+router.put(
+  "/:id",
+  protect,
+  authorize("Fleet Manager"),
+  updateVehicle
+);
+
+router.delete(
+  "/:id",
+  protect,
+  authorize("Fleet Manager"),
+  deleteVehicle
+);
 
 module.exports = router;

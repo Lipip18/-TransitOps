@@ -1,53 +1,59 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import API from "../services/api";
 
 function Login() {
-  const [email, setEmail] =
-    useState("");
+  const navigate = useNavigate();
 
-  const [password, setPassword] =
-    useState("");
+  const [formData, setFormData] = useState({
+    email: "",
+    password: "",
+  });
 
-  const handleSubmit = async (
-    e
-  ) => {
+  const login = async (e) => {
     e.preventDefault();
 
     try {
-      const { data } =
-        await API.post(
-          "/auth/login",
-          {
-            email,
-            password,
-          }
-        );
+      const { data } = await API.post(
+        "/auth/login",
+        formData
+      );
 
       localStorage.setItem(
         "token",
         data.token
       );
 
-      window.location.href = "/";
-    } catch (error) {
-      alert("Login Failed");
+      localStorage.setItem(
+        "user",
+        JSON.stringify(data.user)
+      );
+
+      navigate("/");
+    } catch (err) {
+      alert("Invalid Credentials");
     }
   };
 
   return (
-    <div style={{ padding: "50px" }}>
+    <div
+      style={{
+        width: "400px",
+        margin: "100px auto",
+      }}
+    >
       <h1>TransitOps Login</h1>
 
-      <form
-        onSubmit={handleSubmit}
-      >
+      <form onSubmit={login}>
         <input
+          type="email"
           placeholder="Email"
-          value={email}
+          value={formData.email}
           onChange={(e) =>
-            setEmail(
-              e.target.value
-            )
+            setFormData({
+              ...formData,
+              email: e.target.value,
+            })
           }
         />
 
@@ -57,18 +63,19 @@ function Login() {
         <input
           type="password"
           placeholder="Password"
-          value={password}
+          value={formData.password}
           onChange={(e) =>
-            setPassword(
-              e.target.value
-            )
+            setFormData({
+              ...formData,
+              password: e.target.value,
+            })
           }
         />
 
         <br />
         <br />
 
-        <button>
+        <button type="submit">
           Login
         </button>
       </form>

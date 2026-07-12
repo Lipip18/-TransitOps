@@ -1,19 +1,27 @@
 const express = require("express");
 
+const router = express.Router();
+
 const {
-  getFuelLogs,
   createFuelLog,
+  getFuelLogs,
 } = require("../controllers/fuelController");
 
 const {
   protect,
+  authorize,
 } = require("../middleware/authMiddleware");
 
-const router = express.Router();
+router.get("/", protect, getFuelLogs);
 
-router
-  .route("/")
-  .get(protect, getFuelLogs)
-  .post(protect, createFuelLog);
+router.post(
+  "/",
+  protect,
+  authorize(
+    "Fleet Manager",
+    "Financial Analyst"
+  ),
+  createFuelLog
+);
 
 module.exports = router;

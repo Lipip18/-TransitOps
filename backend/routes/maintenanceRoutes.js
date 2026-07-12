@@ -1,25 +1,31 @@
 const express = require("express");
 
+const router = express.Router();
+
 const {
-  getMaintenanceLogs,
   createMaintenance,
+  getMaintenance,
   completeMaintenance,
 } = require("../controllers/maintenanceController");
 
 const {
   protect,
+  authorize,
 } = require("../middleware/authMiddleware");
 
-const router = express.Router();
+router.get("/", protect, getMaintenance);
 
-router
-  .route("/")
-  .get(protect, getMaintenanceLogs)
-  .post(protect, createMaintenance);
+router.post(
+  "/",
+  protect,
+  authorize("Fleet Manager"),
+  createMaintenance
+);
 
 router.put(
-  "/:id/complete",
+  "/:id",
   protect,
+  authorize("Fleet Manager"),
   completeMaintenance
 );
 

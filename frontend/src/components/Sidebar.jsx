@@ -27,6 +27,7 @@ function Sidebar() {
                 <Link to="/trips">Trips</Link>
                 <Link to="/maintenance">Maintenance</Link>
                 <Link to="/reports">Reports</Link>
+                <Link to="/fuel">Fuel Logs</Link>
             </nav>
         </div>
     );
