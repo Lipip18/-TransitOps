@@ -12,35 +12,41 @@ const vehicleSchema = new mongoose.Schema(
     vehicleName: {
       type: String,
       required: true,
+      trim: true,
     },
 
-    model: {
-      type: String,
-    },
-
-    vehicleType: {
+    type: {
       type: String,
       required: true,
+      trim: true,
     },
 
-    maxLoadCapacity: {
+    maximumLoadCapacity: {
       type: Number,
       required: true,
+      min: 0,
     },
 
     odometer: {
       type: Number,
       default: 0,
+      min: 0,
     },
 
     acquisitionCost: {
       type: Number,
       required: true,
+      min: 0,
     },
 
     status: {
       type: String,
-      enum: ["Available", "On Trip", "In Shop", "Retired"],
+      enum: [
+        "Available",
+        "On Trip",
+        "In Shop",
+        "Retired",
+      ],
       default: "Available",
     },
   },

@@ -5,12 +5,14 @@ const driverSchema = new mongoose.Schema(
     name: {
       type: String,
       required: true,
+      trim: true,
     },
 
     licenseNumber: {
       type: String,
       required: true,
       unique: true,
+      trim: true,
     },
 
     licenseCategory: {
@@ -31,11 +33,18 @@ const driverSchema = new mongoose.Schema(
     safetyScore: {
       type: Number,
       default: 100,
+      min: 0,
+      max: 100,
     },
 
     status: {
       type: String,
-      enum: ["Available", "On Trip", "Off Duty", "Suspended"],
+      enum: [
+        "Available",
+        "On Trip",
+        "Off Duty",
+        "Suspended",
+      ],
       default: "Available",
     },
   },
