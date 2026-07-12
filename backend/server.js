@@ -18,3 +18,18 @@ const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
+
+const Vehicle = require("./models/Vehicle");
+
+app.get("/test", async (req, res) => {
+  const vehicle = await Vehicle.create({
+    registrationNumber: "GJ01AB1234",
+    vehicleName: "Van-01",
+    model: "Tata Ace",
+    vehicleType: "Mini Truck",
+    maxLoadCapacity: 500,
+    acquisitionCost: 400000,
+  });
+
+  res.json(vehicle);
+});
