@@ -1,0 +1,50 @@
+.layout {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.page-content {
+  padding: 24px;
+  overflow: auto;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+body.dark {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface-2: #334155;
+  --border: #334155;
+  --ink-900: #f8fafc;
+  --ink-700: #cbd5e1;
+  --ink-500: #94a3b8;
+  --ink-400: #64748b;
+  color: var(--ink-700);
+}
+
+body.dark .layout {
+  background: var(--bg);
+}
+
+body.dark .data-table th {
+  background: #1e293b;
+}
+
+body.dark .data-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+body.dark .primary-btn {
+  background: var(--primary);
+  color: #fff;
+}

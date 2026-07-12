@@ -1,18 +1,12 @@
+import { Search } from "lucide-react";
+import "./SearchBar.css";
+
 function SearchBar({ value, onChange, placeholder }) {
   return (
-    <input
-      type="text"
-      placeholder={placeholder}
-      value={value}
-      onChange={onChange}
-      style={{
-        padding: "10px",
-        width: "300px",
-        borderRadius: "6px",
-        border: "1px solid #ccc",
-        marginBottom: "20px",
-      }}
-    />
+    <div className="search-bar">
+      <Search size={16} />
+      <input type="text" placeholder={placeholder} value={value} onChange={onChange} />
+    </div>
   );
 }
 

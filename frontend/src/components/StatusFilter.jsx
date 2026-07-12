@@ -1,23 +1,10 @@
-function StatusFilter({
-  value,
-  onChange,
-  options,
-}) {
+import "./SearchBar.css";
+
+function StatusFilter({ value, onChange, options }) {
   return (
-    <select
-      value={value}
-      onChange={onChange}
-      style={{
-        padding: "10px",
-        marginLeft: "20px",
-        borderRadius: "6px",
-      }}
-    >
+    <select value={value} onChange={onChange} className="status-filter">
       {options.map((option) => (
-        <option
-          key={option}
-          value={option}
-        >
+        <option key={option} value={option}>
           {option}
         </option>
       ))}

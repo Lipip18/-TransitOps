@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Car, CheckCircle2, Gauge, Truck, Users, Wrench } from "lucide-react";
 
 import API from "../services/api";
 
@@ -8,10 +9,18 @@ import Loader from "../components/Loader";
 import RecentTrips from "../components/RecentTrips";
 import UtilizationChart from "../components/UtilizationChart";
 import VehicleStatusChart from "../components/VehicleStatusChart";
+import "./Dashboard.css";
 
 function Dashboard() {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  let user = {};
+  try {
+    user = JSON.parse(localStorage.getItem("user") || "{}");
+  } catch {
+    user = {};
+  }
 
   useEffect(() => {
     fetchDashboard();
@@ -20,13 +29,11 @@ function Dashboard() {
   const fetchDashboard = async () => {
     try {
       setLoading(true);
-
       const { data } = await API.get("/dashboard");
-
       setStats(data);
     } catch (error) {
       console.error(error);
-      alert("Failed to load dashboard.");
+      setStats(null);
     } finally {
       setLoading(false);
     }
@@ -38,17 +45,10 @@ function Dashboard() {
 
   if (!stats) {
     return (
-      <div style={{ padding: "20px" }}>
-        <h2>Unable to load dashboard.</h2>
-
-        <button
-          onClick={fetchDashboard}
-          style={{
-            marginTop: "15px",
-            padding: "10px 16px",
-            cursor: "pointer",
-          }}
-        >
+      <div className="dashboard-error">
+        <h2>Couldn't load the dashboard.</h2>
+        <p>Check that the TransitOps API is running, then try again.</p>
+        <button className="primary-btn" onClick={fetchDashboard}>
           Retry
         </button>
       </div>
@@ -56,102 +56,33 @@ function Dashboard() {
   }
 
   return (
-    <div style={{ padding: "20px" }}>
-      {/* Header */}
-
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: "25px",
-        }}
-      >
-        <h1>🚚 TransitOps Dashboard</h1>
-
-        <button
-          onClick={fetchDashboard}
-          style={{
-            padding: "10px 16px",
-            cursor: "pointer",
-          }}
-        >
+    <div>
+      <div className="dashboard-head">
+        <div>
+          <h1>Operations overview</h1>
+          <p>
+            {user.name ? `Welcome back, ${user.name}.` : "Welcome back."} Here's the state of the fleet right now.
+          </p>
+        </div>
+        <button className="ghost-btn" onClick={fetchDashboard}>
           Refresh
         </button>
       </div>
 
-      {/* KPI Cards */}
-
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns:
-            "repeat(auto-fit,minmax(220px,1fr))",
-          gap: "20px",
-        }}
-      >
-        <KPIcard
-          title="Total Vehicles"
-          value={stats.totalVehicles ?? 0}
-        />
-
-        <KPIcard
-          title="Available Vehicles"
-          value={stats.availableVehicles ?? 0}
-        />
-
-        <KPIcard
-          title="Vehicles in Maintenance"
-          value={stats.vehiclesInMaintenance ?? 0}
-        />
-
-        <KPIcard
-          title="Retired Vehicles"
-          value={stats.retiredVehicles ?? 0}
-        />
-
-        <KPIcard
-          title="Active Trips"
-          value={stats.activeTrips ?? 0}
-        />
-
-        <KPIcard
-          title="Completed Trips"
-          value={stats.completedTrips ?? 0}
-        />
-
-        <KPIcard
-          title="Available Drivers"
-          value={stats.availableDrivers ?? 0}
-        />
-
-        <KPIcard
-          title="Fleet Utilization"
-          value={`${stats.fleetUtilization ?? 0}%`}
-        />
+      <div className="kpi-grid">
+        <KPIcard title="Active Vehicles" value={stats.totalVehicles ?? 0} icon={<Truck size={20} />} tone="ink" />
+        <KPIcard title="Available Vehicles" value={stats.availableVehicles ?? 0} icon={<CheckCircle2 size={20} />} tone="teal" />
+        <KPIcard title="In Maintenance" value={stats.vehiclesInMaintenance ?? 0} icon={<Wrench size={20} />} tone="amber" />
+        <KPIcard title="Retired" value={stats.retiredVehicles ?? 0} icon={<Truck size={20} />} tone="red" />
+        <KPIcard title="Active Trips" value={stats.activeTrips ?? 0} icon={<Car size={20} />} tone="amber" />
+        <KPIcard title="Completed Trips" value={stats.completedTrips ?? 0} icon={<CheckCircle2 size={20} />} tone="teal" />
+        <KPIcard title="Drivers On Duty" value={stats.availableDrivers ?? 0} icon={<Users size={20} />} tone="ink" />
+        <KPIcard title="Fleet Utilization" value={`${stats.fleetUtilization ?? 0}%`} icon={<Gauge size={20} />} tone="teal" />
       </div>
 
-      {/* Charts */}
-
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns:
-            "repeat(auto-fit,minmax(380px,1fr))",
-          gap: "25px",
-          marginTop: "35px",
-        }}
-      >
-        <div
-          style={{
-            background: "#fff",
-            padding: "20px",
-            borderRadius: "10px",
-            boxShadow: "0 2px 8px rgba(0,0,0,.08)",
-          }}
-        >
-          <h3>Fleet Status</h3>
-
+      <div className="chart-grid">
+        <div className="chart-panel">
+          <h3>Fleet status</h3>
           <FleetChart
             available={stats.availableVehicles ?? 0}
             maintenance={stats.vehiclesInMaintenance ?? 0}
@@ -159,16 +90,8 @@ function Dashboard() {
           />
         </div>
 
-        <div
-          style={{
-            background: "#fff",
-            padding: "20px",
-            borderRadius: "10px",
-            boxShadow: "0 2px 8px rgba(0,0,0,.08)",
-          }}
-        >
-          <h3>Vehicle Status</h3>
-
+        <div className="chart-panel">
+          <h3>Vehicle status</h3>
           <VehicleStatusChart
             available={stats.availableVehicles ?? 0}
             maintenance={stats.vehiclesInMaintenance ?? 0}
@@ -176,27 +99,13 @@ function Dashboard() {
           />
         </div>
 
-        <div
-          style={{
-            background: "#fff",
-            padding: "20px",
-            borderRadius: "10px",
-            boxShadow: "0 2px 8px rgba(0,0,0,.08)",
-          }}
-        >
-          <h3>Fleet Utilization</h3>
-
-          <UtilizationChart
-            utilization={Number(
-              stats.fleetUtilization ?? 0
-            )}
-          />
+        <div className="chart-panel">
+          <h3>Fleet utilization</h3>
+          <UtilizationChart utilization={Number(stats.fleetUtilization ?? 0)} />
         </div>
       </div>
 
-      {/* Recent Trips */}
-
-      <div style={{ marginTop: "40px" }}>
+      <div style={{ marginTop: "28px" }}>
         <RecentTrips />
       </div>
     </div>

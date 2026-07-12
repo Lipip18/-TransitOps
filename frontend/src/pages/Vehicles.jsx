@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 import { CSVLink } from "react-csv";
+
 import API from "../services/api";
 
+import DataTable from "../components/DataTable";
+import EmptyState from "../components/EmptyState";
+import PageHeader from "../components/PageHeader";
 import SearchBar from "../components/SearchBar";
 import StatusFilter from "../components/StatusFilter";
 
@@ -29,151 +33,123 @@ function Vehicles() {
         },
       });
 
-      setVehicles(data.vehicles);
-      setTotalPages(data.totalPages);
-      setTotalVehicles(data.totalVehicles);
-    } catch (error) {
-      console.error(error);
+      setVehicles(data.vehicles || []);
+      setTotalPages(data.totalPages || 1);
+      setTotalVehicles(data.totalVehicles || 0);
+    } catch (err) {
+      console.error(err);
     }
   };
 
+  const columns = [
+    {
+      Header: "Registration",
+      accessor: "registrationNumber",
+    },
+    {
+      Header: "Vehicle",
+      accessor: "vehicleName",
+    },
+    {
+      Header: "Type",
+      accessor: "type",
+    },
+    {
+      Header: "Capacity",
+      accessor: "maximumLoadCapacity",
+    },
+    {
+      Header: "Odometer",
+      accessor: "odometer",
+    },
+    {
+      Header: "Status",
+      accessor: "status",
+    },
+  ];
+
   const csvData = vehicles.map((vehicle) => ({
     Registration: vehicle.registrationNumber,
-    Name: vehicle.vehicleName,
+    Vehicle: vehicle.vehicleName,
     Type: vehicle.type,
-    Status: vehicle.status,
     Capacity: vehicle.maximumLoadCapacity,
     Odometer: vehicle.odometer,
+    Status: vehicle.status,
   }));
 
   return (
-    <div style={{ padding: 20 }}>
-      <h1>Fleet Vehicles</h1>
+    <div>
 
-      <p>Total Vehicles : {totalVehicles}</p>
-
-      {/* Search & Filter */}
+      <PageHeader
+        title="Fleet Vehicles"
+        subtitle={`Total Vehicles : ${totalVehicles}`}
+        action={
+          <CSVLink
+            data={csvData}
+            filename="vehicles.csv"
+            className="primary-btn"
+          >
+            Export CSV
+          </CSVLink>
+        }
+      />
 
       <div
         style={{
           display: "flex",
-          justifyContent: "space-between",
-          marginBottom: 20,
+          gap: "15px",
+          marginBottom: "20px",
           flexWrap: "wrap",
-          gap: 15,
         }}
       >
-        <div
-          style={{
-            display: "flex",
-            gap: 15,
+        <SearchBar
+          value={search}
+          placeholder="Search Vehicle..."
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(1);
           }}
-        >
-          <SearchBar
-            value={search}
-            placeholder="Search Vehicle..."
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-          />
+        />
 
-          <StatusFilter
-            value={status}
-            onChange={(e) => {
-              setStatus(e.target.value);
-              setPage(1);
-            }}
-            options={[
-              "",
-              "Available",
-              "On Trip",
-              "In Shop",
-              "Retired",
-            ]}
-          />
-        </div>
-
-        <CSVLink
-          filename="vehicles.csv"
-          data={csvData}
-          style={{
-            background: "#2563eb",
-            color: "white",
-            padding: "10px 18px",
-            borderRadius: 6,
-            textDecoration: "none",
+        <StatusFilter
+          value={status}
+          onChange={(e) => {
+            setStatus(e.target.value);
+            setPage(1);
           }}
-        >
-          Export CSV
-        </CSVLink>
+          options={[
+            "",
+            "Available",
+            "On Trip",
+            "In Shop",
+            "Retired",
+          ]}
+        />
       </div>
 
-      {/* Table */}
-
-      <table
-        style={{
-          width: "100%",
-          borderCollapse: "collapse",
-          background: "white",
-        }}
-      >
-        <thead
-          style={{
-            background: "#1e293b",
-            color: "white",
-          }}
-        >
-          <tr>
-            <th>Registration</th>
-            <th>Name</th>
-            <th>Type</th>
-            <th>Capacity</th>
-            <th>Odometer</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          {vehicles.length === 0 ? (
-            <tr>
-              <td
-                colSpan={6}
-                style={{
-                  padding: 20,
-                  textAlign: "center",
-                }}
-              >
-                No Vehicles Found
-              </td>
-            </tr>
-          ) : (
-            vehicles.map((vehicle) => (
-              <tr key={vehicle._id}>
-                <td>{vehicle.registrationNumber}</td>
-                <td>{vehicle.vehicleName}</td>
-                <td>{vehicle.type}</td>
-                <td>{vehicle.maximumLoadCapacity}</td>
-                <td>{vehicle.odometer}</td>
-                <td>{vehicle.status}</td>
-              </tr>
-            ))
-          )}
-        </tbody>
-      </table>
-
-      {/* Pagination */}
+      {vehicles.length === 0 ? (
+        <EmptyState
+          title="No Vehicles Found"
+          description="There are no vehicles matching your search."
+        />
+      ) : (
+        <DataTable
+          columns={columns}
+          data={vehicles}
+        />
+      )}
 
       <div
         style={{
-          marginTop: 25,
+          marginTop: 30,
           display: "flex",
           justifyContent: "center",
-          gap: 20,
           alignItems: "center",
+          gap: 20,
         }}
       >
         <button
+          className="primary-btn"
           disabled={page === 1}
           onClick={() => setPage(page - 1)}
         >
@@ -185,12 +161,14 @@ function Vehicles() {
         </span>
 
         <button
+          className="primary-btn"
           disabled={page === totalPages}
           onClick={() => setPage(page + 1)}
         >
           Next
         </button>
       </div>
+
     </div>
   );
 }

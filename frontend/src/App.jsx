@@ -1,70 +1,44 @@
 import {
   BrowserRouter,
-  Outlet,
+  Navigate,
   Route,
   Routes,
 } from "react-router-dom";
 
-import Navbar from "./components/Navbar";
-import ProtectedRoute from "./components/ProtectedRoute";
-import Sidebar from "./components/Sidebar";
+import DashboardLayout from "./layouts/DashboardLayout";
 
-import AuditLogs from "./pages/AuditLogs";
 import Dashboard from "./pages/Dashboard";
 import Drivers from "./pages/Drivers";
 import Fuel from "./pages/Fuel";
 import Login from "./pages/Login";
 import Maintenance from "./pages/Maintenance";
 import Notifications from "./pages/Notifications";
-import Profile from "./pages/Profile";
 import Reports from "./pages/Reports";
 import Trips from "./pages/Trips";
-import Users from "./pages/Users";
 import Vehicles from "./pages/Vehicles";
-// Layout for all protected pages
-function Layout() {
-  return (
-    <div
-      style={{
-        display: "flex",
-        minHeight: "100vh",
-      }}
-    >
-      <Sidebar />
-
-      <div
-        style={{
-          flex: 1,
-          background: "#f8fafc",
-        }}
-      >
-        <Navbar />
-
-        <Outlet />
-      </div>
-    </div>
-  );
-}
 
 function App() {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    return (
+      <BrowserRouter>
+        <Routes>
+          <Route
+            path="*"
+            element={<Login />}
+          />
+        </Routes>
+      </BrowserRouter>
+    );
+  }
+
   return (
     <BrowserRouter>
-      <Routes>
+      <DashboardLayout>
 
-        {/* Public Route */}
-        <Route
-          path="/login"
-          element={<Login />}
-        />
+        <Routes>
 
-        {/* Protected Routes */}
-        <Route
-          element={
-            <ProtectedRoute>
-              <Layout />
-            </ProtectedRoute>
-          }
-        >
           <Route
             path="/"
             element={<Dashboard />}
@@ -101,35 +75,18 @@ function App() {
           />
 
           <Route
-            path="/profile"
-            element={<Profile />}
+            path="/notifications"
+            element={<Notifications />}
           />
 
           <Route
-            path="/users"
-            element={<Users />}
+            path="*"
+            element={<Navigate to="/" />}
           />
-        </Route>
-        <Route
-  path="/notifications"
-  element={<Notifications />}
-/>
-<Route
-  path="/audit"
-  element={<AuditLogs />}
-/>
 
-        {/* Optional 404 Page */}
-        <Route
-          path="*"
-          element={
-            <h2 style={{ padding: "40px" }}>
-              404 - Page Not Found
-            </h2>
-          }
-        />
+        </Routes>
 
-      </Routes>
+      </DashboardLayout>
     </BrowserRouter>
   );
 }
