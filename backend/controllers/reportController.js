@@ -18,7 +18,13 @@ const getAnalytics = async (
           sum + (trip.actualDistance || 0),
         0
       );
-
+const vehicleROI =
+(
+  (revenue -
+    (fuelCost +
+      maintenanceCost)) /
+  acquisitionCost
+) * 100;
     const totalFuel =
       fuelLogs.reduce(
         (sum, fuel) =>

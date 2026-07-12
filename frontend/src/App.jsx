@@ -6,6 +6,7 @@ import Sidebar from "./components/Sidebar";
 import Dashboard from "./pages/Dashboard";
 import Drivers from "./pages/Drivers";
 import Maintenance from "./pages/Maintenance";
+import Reports from "./pages/Reports";
 import Trips from "./pages/Trips";
 import Vehicles from "./pages/Vehicles";
 
@@ -29,6 +30,7 @@ function App() {
             <Route path="/drivers" element={<Drivers />} />
             <Route path="/trips" element={<Trips />} />
             <Route path="/maintenance" element={<Maintenance />} />
+            <Route path="/reports" element={<Reports />} />
           </Routes>
         </div>
       </div>
