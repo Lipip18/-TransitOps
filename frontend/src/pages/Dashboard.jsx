@@ -1,6 +1,30 @@
+import { useEffect, useState } from "react";
 import KPIcard from "../components/KPIcard";
+import API from "../services/api";
 
 function Dashboard() {
+  const [stats, setStats] =
+    useState(null);
+
+  useEffect(() => {
+    fetchDashboard();
+  }, []);
+
+  const fetchDashboard = async () => {
+    try {
+      const { data } =
+        await API.get("/dashboard");
+
+      setStats(data);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  if (!stats) {
+    return <h2>Loading...</h2>;
+  }
+
   return (
     <div style={{ padding: "20px" }}>
       <h1>Dashboard</h1>
@@ -8,15 +32,35 @@ function Dashboard() {
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(4,1fr)",
+          gridTemplateColumns:
+            "repeat(4,1fr)",
           gap: "20px",
           marginTop: "20px",
         }}
       >
-        <KPIcard title="Active Vehicles" value="25" />
-        <KPIcard title="Drivers" value="18" />
-        <KPIcard title="Trips" value="12" />
-        <KPIcard title="Maintenance" value="3" />
+        <KPIcard
+          title="Vehicles"
+          value={stats.totalVehicles}
+        />
+
+        <KPIcard
+          title="Available"
+          value={
+            stats.availableVehicles
+          }
+        />
+
+        <KPIcard
+          title="Trips"
+          value={stats.activeTrips}
+        />
+
+        <KPIcard
+          title="Utilization %"
+          value={
+            stats.fleetUtilization
+          }
+        />
       </div>
     </div>
   );
