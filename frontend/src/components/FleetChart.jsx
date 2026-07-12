@@ -1,43 +1,89 @@
 import {
-    Pie,
-    PieChart,
-    Tooltip
+  Cell,
+  Legend,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
 } from "recharts";
 
 function FleetChart({
-  available,
-  maintenance,
-  active,
+  available = 0,
+  maintenance = 0,
+  active = 0,
 }) {
   const data = [
     {
       name: "Available",
-      value: available,
+      value: Number(available),
     },
     {
       name: "Maintenance",
-      value: maintenance,
+      value: Number(maintenance),
     },
     {
       name: "On Trip",
-      value: active,
+      value: Number(active),
     },
   ];
 
-  return (
-    <PieChart
-      width={400}
-      height={300}
-    >
-      <Pie
-        data={data}
-        dataKey="value"
-        outerRadius={100}
-        label
-      />
+  const COLORS = [
+    "#22c55e", // Green
+    "#f59e0b", // Orange
+    "#3b82f6", // Blue
+  ];
 
-      <Tooltip />
-    </PieChart>
+  const hasData = data.some(
+    (item) => item.value > 0
+  );
+
+  return (
+    <div
+      style={{
+        width: "100%",
+        height: 320,
+      }}
+    >
+      {hasData ? (
+        <ResponsiveContainer>
+          <PieChart>
+            <Pie
+              data={data}
+              dataKey="value"
+              nameKey="name"
+              outerRadius={100}
+              label={({ name, value }) =>
+                `${name}: ${value}`
+              }
+            >
+              {data.map((entry, index) => (
+                <Cell
+                  key={index}
+                  fill={COLORS[index]}
+                />
+              ))}
+            </Pie>
+
+            <Tooltip />
+
+            <Legend />
+          </PieChart>
+        </ResponsiveContainer>
+      ) : (
+        <div
+          style={{
+            height: "100%",
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            color: "#64748b",
+            fontSize: "16px",
+          }}
+        >
+          No fleet data available
+        </div>
+      )}
+    </div>
   );
 }
 

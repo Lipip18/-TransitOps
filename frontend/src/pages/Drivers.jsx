@@ -1,21 +1,43 @@
 import { useEffect, useState } from "react";
 import { CSVLink } from "react-csv";
-import DriverForm from "../components/DriverForm";
+
 import API from "../services/api";
+
+import DriverForm from "../components/DriverForm";
+import SearchBar from "../components/SearchBar";
+import StatusFilter from "../components/StatusFilter";
 
 function Drivers() {
   const [drivers, setDrivers] = useState([]);
 
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("");
+
+  const [page, setPage] = useState(1);
+
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalDrivers, setTotalDrivers] = useState(0);
+
   useEffect(() => {
     fetchDrivers();
-  }, []);
+  }, [page, search, status]);
 
   const fetchDrivers = async () => {
     try {
-      const { data } = await API.get("/drivers");
-      setDrivers(data);
+      const { data } = await API.get("/drivers", {
+        params: {
+          page,
+          limit: 5,
+          search,
+          status,
+        },
+      });
+
+      setDrivers(data.drivers);
+      setTotalPages(data.totalPages);
+      setTotalDrivers(data.totalDrivers);
     } catch (error) {
-      console.error("Error fetching drivers:", error);
+      console.error(error);
     }
   };
 
@@ -30,44 +52,93 @@ function Drivers() {
   }));
 
   return (
-    <div style={{ padding: "20px" }}>
+    <div style={{ padding: 20 }}>
       <h1>Driver Management</h1>
 
-      {/* Driver Form */}
       <DriverForm onDriverAdded={fetchDrivers} />
 
       <br />
 
-      {/* CSV Export */}
-      <CSVLink
-        data={csvData}
-        filename="drivers-report.csv"
+      <p>
+        <strong>Total Drivers:</strong> {totalDrivers}
+      </p>
+
+      {/* Search + Filter */}
+
+      <div
         style={{
-          padding: "10px 15px",
-          background: "#16a34a",
-          color: "white",
-          textDecoration: "none",
-          borderRadius: "5px",
-          display: "inline-block",
-          marginBottom: "20px",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: 15,
+          marginBottom: 20,
         }}
       >
-        Export Drivers CSV
-      </CSVLink>
+        <div
+          style={{
+            display: "flex",
+            gap: 15,
+          }}
+        >
+          <SearchBar
+            value={search}
+            placeholder="Search Driver..."
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+          />
 
-      {/* Drivers Table */}
+          <StatusFilter
+            value={status}
+            onChange={(e) => {
+              setStatus(e.target.value);
+              setPage(1);
+            }}
+            options={[
+              "",
+              "Available",
+              "On Trip",
+              "Off Duty",
+              "Suspended",
+            ]}
+          />
+        </div>
+
+        <CSVLink
+          filename="drivers-report.csv"
+          data={csvData}
+          style={{
+            background: "#16a34a",
+            color: "white",
+            padding: "10px 18px",
+            borderRadius: 6,
+            textDecoration: "none",
+          }}
+        >
+          Export CSV
+        </CSVLink>
+      </div>
+
+      {/* Driver Table */}
+
       <table
-        border="1"
-        cellPadding="10"
         style={{
           width: "100%",
           borderCollapse: "collapse",
+          background: "white",
         }}
       >
-        <thead>
+        <thead
+          style={{
+            background: "#1e293b",
+            color: "white",
+          }}
+        >
           <tr>
             <th>Name</th>
-            <th>License Number</th>
+            <th>License No.</th>
             <th>Category</th>
             <th>Contact</th>
             <th>Safety Score</th>
@@ -76,7 +147,19 @@ function Drivers() {
         </thead>
 
         <tbody>
-          {drivers.length > 0 ? (
+          {drivers.length === 0 ? (
+            <tr>
+              <td
+                colSpan={6}
+                style={{
+                  textAlign: "center",
+                  padding: 20,
+                }}
+              >
+                No Drivers Found
+              </td>
+            </tr>
+          ) : (
             drivers.map((driver) => (
               <tr key={driver._id}>
                 <td>{driver.name}</td>
@@ -87,20 +170,39 @@ function Drivers() {
                 <td>{driver.status}</td>
               </tr>
             ))
-          ) : (
-            <tr>
-              <td
-                colSpan="6"
-                style={{
-                  textAlign: "center",
-                }}
-              >
-                No drivers found
-              </td>
-            </tr>
           )}
         </tbody>
       </table>
+
+      {/* Pagination */}
+
+      <div
+        style={{
+          marginTop: 25,
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          gap: 20,
+        }}
+      >
+        <button
+          disabled={page === 1}
+          onClick={() => setPage(page - 1)}
+        >
+          Previous
+        </button>
+
+        <span>
+          Page {page} of {totalPages}
+        </span>
+
+        <button
+          disabled={page === totalPages}
+          onClick={() => setPage(page + 1)}
+        >
+          Next
+        </button>
+      </div>
     </div>
   );
 }

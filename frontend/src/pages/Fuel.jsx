@@ -9,16 +9,20 @@ function Fuel() {
   }, []);
 
   const fetchFuelLogs = async () => {
-    const { data } = await API.get("/fuel");
+    try {
+      const { data } = await API.get("/fuel-logs"); // backend route
 
-    setFuelLogs(data);
+      setFuelLogs(data);
+    } catch (err) {
+      console.log(err);
+    }
   };
 
   return (
     <div style={{ padding: 20 }}>
       <h1>Fuel Logs</h1>
 
-      <table border="1">
+      <table border="1" cellPadding="10">
         <thead>
           <tr>
             <th>Vehicle</th>
@@ -38,9 +42,7 @@ function Fuel() {
               <td>₹{fuel.cost}</td>
 
               <td>
-                {new Date(
-                  fuel.date
-                ).toLocaleDateString()}
+                {new Date(fuel.date).toLocaleDateString()}
               </td>
             </tr>
           ))}

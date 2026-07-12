@@ -2,10 +2,8 @@ const Vehicle = require("../models/Vehicle");
 const Driver = require("../models/Driver");
 const Trip = require("../models/Trip");
 const Maintenance = require("../models/Maintenance");
-const FuelLog = require("../models/FuelLog");
-const Expense = require("../models/Expense");
 
-const getDashboardStats = async (req, res) => {
+const getDashboard = async (req, res) => {
   try {
     const totalVehicles = await Vehicle.countDocuments();
 
@@ -19,84 +17,59 @@ const getDashboardStats = async (req, res) => {
         status: "In Shop",
       });
 
+    const retiredVehicles =
+      await Vehicle.countDocuments({
+        status: "Retired",
+      });
+
     const activeTrips =
       await Trip.countDocuments({
         status: "Dispatched",
       });
 
-    const pendingTrips =
+    const completedTrips =
       await Trip.countDocuments({
-        status: "Draft",
+        status: "Completed",
       });
 
-    const driversOnDuty =
+    const availableDrivers =
+      await Driver.countDocuments({
+        status: "Available",
+      });
+
+    const onTripDrivers =
       await Driver.countDocuments({
         status: "On Trip",
       });
 
-    const fuelLogs =
-      await FuelLog.find();
-
-    const expenses =
-      await Expense.find();
-
-    const maintenanceLogs =
-      await Maintenance.find();
-
-    const totalFuelCost =
-      fuelLogs.reduce(
-        (sum, item) => sum + item.cost,
-        0
-      );
-
-    const totalExpenseCost =
-      expenses.reduce(
-        (sum, item) => sum + item.amount,
-        0
-      );
-
-    const totalMaintenanceCost =
-      maintenanceLogs.reduce(
-        (sum, item) => sum + item.cost,
-        0
-      );
-
-    const operationalCost =
-      totalFuelCost +
-      totalExpenseCost +
-      totalMaintenanceCost;
-
     const fleetUtilization =
-      totalVehicles > 0
-        ? (
+      totalVehicles === 0
+        ? 0
+        : (
             ((totalVehicles -
               availableVehicles) /
               totalVehicles) *
             100
-          ).toFixed(2)
-        : 0;
+          ).toFixed(1);
 
     res.json({
       totalVehicles,
       availableVehicles,
       vehiclesInMaintenance,
+      retiredVehicles,
       activeTrips,
-      pendingTrips,
-      driversOnDuty,
+      completedTrips,
+      availableDrivers,
+      onTripDrivers,
       fleetUtilization,
-
-      totalFuelCost,
-      totalExpenseCost,
-      totalMaintenanceCost,
-      operationalCost,
     });
-  } catch (error) {
+  } catch (err) {
     res.status(500).json({
-      message: error.message,
+      message: err.message,
     });
   }
 };
 
 module.exports = {
-  getDashboardStats,
+  getDashboard,
 };

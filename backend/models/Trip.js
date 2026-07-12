@@ -4,12 +4,14 @@ const tripSchema = new mongoose.Schema(
   {
     source: {
       type: String,
-      required: true,
+      required: [true, "Source is required"],
+      trim: true,
     },
 
     destination: {
       type: String,
-      required: true,
+      required: [true, "Destination is required"],
+      trim: true,
     },
 
     vehicle: {
@@ -27,21 +29,84 @@ const tripSchema = new mongoose.Schema(
     cargoWeight: {
       type: Number,
       required: true,
+      min: 0,
+    },
+
+    cargoType: {
+      type: String,
+      default: "",
     },
 
     plannedDistance: {
       type: Number,
       required: true,
+      min: 0,
     },
 
     actualDistance: {
       type: Number,
       default: 0,
+      min: 0,
+    },
+
+    estimatedDuration: {
+      type: Number,
+      default: 0,
+    },
+
+    actualDuration: {
+      type: Number,
+      default: 0,
+    },
+
+    departureTime: {
+      type: Date,
+    },
+
+    arrivalTime: {
+      type: Date,
     },
 
     fuelConsumed: {
       type: Number,
       default: 0,
+      min: 0,
+    },
+
+    fuelCost: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    tollCharges: {
+      type: Number,
+      default: 0,
+    },
+
+    otherExpenses: {
+      type: Number,
+      default: 0,
+    },
+
+    revenue: {
+      type: Number,
+      default: 0,
+    },
+
+    delayReason: {
+      type: String,
+      default: "",
+    },
+
+    remarks: {
+      type: String,
+      default: "",
+    },
+
+    gpsRoute: {
+      type: String,
+      default: "",
     },
 
     status: {
@@ -49,6 +114,7 @@ const tripSchema = new mongoose.Schema(
       enum: [
         "Draft",
         "Dispatched",
+        "In Progress",
         "Completed",
         "Cancelled",
       ],

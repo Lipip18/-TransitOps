@@ -4,21 +4,46 @@ const vehicleSchema = new mongoose.Schema(
   {
     registrationNumber: {
       type: String,
-      required: true,
+      required: [true, "Registration number is required"],
       unique: true,
       trim: true,
+      uppercase: true,
     },
 
     vehicleName: {
       type: String,
-      required: true,
+      required: [true, "Vehicle name is required"],
       trim: true,
     },
 
     type: {
       type: String,
+      enum: [
+        "Truck",
+        "Bus",
+        "Van",
+        "Mini Truck",
+        "Pickup",
+        "Car",
+      ],
       required: true,
+    },
+
+    model: {
+      type: String,
+      default: "",
       trim: true,
+    },
+
+    manufacturer: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+
+    year: {
+      type: Number,
+      default: new Date().getFullYear(),
     },
 
     maximumLoadCapacity: {
@@ -33,10 +58,62 @@ const vehicleSchema = new mongoose.Schema(
       min: 0,
     },
 
+    fuelType: {
+      type: String,
+      enum: ["Petrol", "Diesel", "Electric", "CNG"],
+      default: "Diesel",
+    },
+
+    fuelTankCapacity: {
+      type: Number,
+      default: 0,
+    },
+
+    averageMileage: {
+      type: Number,
+      default: 0,
+    },
+
     acquisitionCost: {
       type: Number,
       required: true,
       min: 0,
+    },
+
+    currentValue: {
+      type: Number,
+      default: 0,
+    },
+
+    insuranceNumber: {
+      type: String,
+      default: "",
+    },
+
+    insuranceExpiry: {
+      type: Date,
+    },
+
+    pollutionExpiry: {
+      type: Date,
+    },
+
+    lastServiceDate: {
+      type: Date,
+    },
+
+    nextServiceDate: {
+      type: Date,
+    },
+
+    currentLocation: {
+      type: String,
+      default: "",
+    },
+
+    gpsEnabled: {
+      type: Boolean,
+      default: false,
     },
 
     status: {
@@ -45,9 +122,15 @@ const vehicleSchema = new mongoose.Schema(
         "Available",
         "On Trip",
         "In Shop",
+        "Reserved",
         "Retired",
       ],
       default: "Available",
+    },
+
+    notes: {
+      type: String,
+      default: "",
     },
   },
   {

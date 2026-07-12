@@ -1,13 +1,17 @@
 const Trip = require("../models/Trip");
 const Vehicle = require("../models/Vehicle");
 const Driver = require("../models/Driver");
+const { createNotification } = require("./notificationController");
 
+// ===================================
 // GET ALL TRIPS
+// ===================================
 const getTrips = async (req, res) => {
   try {
     const trips = await Trip.find()
       .populate("vehicle")
-      .populate("driver");
+      .populate("driver")
+      .sort({ createdAt: -1 });
 
     res.status(200).json(trips);
   } catch (error) {
@@ -17,7 +21,9 @@ const getTrips = async (req, res) => {
   }
 };
 
+// ===================================
 // CREATE TRIP
+// ===================================
 const createTrip = async (req, res) => {
   try {
     const {
@@ -29,11 +35,8 @@ const createTrip = async (req, res) => {
       plannedDistance,
     } = req.body;
 
-    const selectedVehicle =
-      await Vehicle.findById(vehicle);
-
-    const selectedDriver =
-      await Driver.findById(driver);
+    const selectedVehicle = await Vehicle.findById(vehicle);
+    const selectedDriver = await Driver.findById(driver);
 
     if (!selectedVehicle) {
       return res.status(404).json({
@@ -47,21 +50,18 @@ const createTrip = async (req, res) => {
       });
     }
 
-    // Vehicle Available
     if (selectedVehicle.status !== "Available") {
       return res.status(400).json({
         message: "Vehicle unavailable",
       });
     }
 
-    // Driver Available
     if (selectedDriver.status !== "Available") {
       return res.status(400).json({
         message: "Driver unavailable",
       });
     }
 
-    // License Expiry
     if (
       new Date(selectedDriver.licenseExpiryDate) <
       new Date()
@@ -71,14 +71,12 @@ const createTrip = async (req, res) => {
       });
     }
 
-    // Capacity Validation
     if (
       cargoWeight >
       selectedVehicle.maximumLoadCapacity
     ) {
       return res.status(400).json({
-        message:
-          "Cargo exceeds vehicle capacity",
+        message: "Cargo exceeds vehicle capacity",
       });
     }
 
@@ -91,6 +89,12 @@ const createTrip = async (req, res) => {
       plannedDistance,
     });
 
+    await createNotification(
+      "Trip Created",
+      `Trip ${trip._id} has been scheduled.`,
+      "trip"
+    );
+
     res.status(201).json(trip);
   } catch (error) {
     res.status(500).json({
@@ -99,7 +103,9 @@ const createTrip = async (req, res) => {
   }
 };
 
+// ===================================
 // DISPATCH TRIP
+// ===================================
 const dispatchTrip = async (req, res) => {
   try {
     const trip = await Trip.findById(req.params.id);
@@ -110,11 +116,14 @@ const dispatchTrip = async (req, res) => {
       });
     }
 
-    const vehicle =
-      await Vehicle.findById(trip.vehicle);
+    if (trip.status !== "Draft") {
+      return res.status(400).json({
+        message: "Trip already dispatched",
+      });
+    }
 
-    const driver =
-      await Driver.findById(trip.driver);
+    const vehicle = await Vehicle.findById(trip.vehicle);
+    const driver = await Driver.findById(trip.driver);
 
     vehicle.status = "On Trip";
     driver.status = "On Trip";
@@ -126,7 +135,14 @@ const dispatchTrip = async (req, res) => {
 
     await trip.save();
 
+    await createNotification(
+      "Trip Dispatched",
+      `Trip ${trip._id} has started.`,
+      "trip"
+    );
+
     res.status(200).json(trip);
+
   } catch (error) {
     res.status(500).json({
       message: error.message,
@@ -134,9 +150,12 @@ const dispatchTrip = async (req, res) => {
   }
 };
 
+// ===================================
 // COMPLETE TRIP
+// ===================================
 const completeTrip = async (req, res) => {
   try {
+
     const {
       actualDistance,
       fuelConsumed,
@@ -150,13 +169,12 @@ const completeTrip = async (req, res) => {
       });
     }
 
-    const vehicle =
-      await Vehicle.findById(trip.vehicle);
-
-    const driver =
-      await Driver.findById(trip.driver);
+    const vehicle = await Vehicle.findById(trip.vehicle);
+    const driver = await Driver.findById(trip.driver);
 
     vehicle.status = "Available";
+    vehicle.odometer += Number(actualDistance);
+
     driver.status = "Available";
 
     await vehicle.save();
@@ -168,7 +186,14 @@ const completeTrip = async (req, res) => {
 
     await trip.save();
 
+    await createNotification(
+      "Trip Completed",
+      `Trip ${trip._id} has been completed.`,
+      "trip"
+    );
+
     res.status(200).json(trip);
+
   } catch (error) {
     res.status(500).json({
       message: error.message,
@@ -176,9 +201,12 @@ const completeTrip = async (req, res) => {
   }
 };
 
+// ===================================
 // CANCEL TRIP
+// ===================================
 const cancelTrip = async (req, res) => {
   try {
+
     const trip = await Trip.findById(req.params.id);
 
     if (!trip) {
@@ -187,11 +215,8 @@ const cancelTrip = async (req, res) => {
       });
     }
 
-    const vehicle =
-      await Vehicle.findById(trip.vehicle);
-
-    const driver =
-      await Driver.findById(trip.driver);
+    const vehicle = await Vehicle.findById(trip.vehicle);
+    const driver = await Driver.findById(trip.driver);
 
     vehicle.status = "Available";
     driver.status = "Available";
@@ -203,7 +228,14 @@ const cancelTrip = async (req, res) => {
 
     await trip.save();
 
+    await createNotification(
+      "Trip Cancelled",
+      `Trip ${trip._id} has been cancelled.`,
+      "trip"
+    );
+
     res.status(200).json(trip);
+
   } catch (error) {
     res.status(500).json({
       message: error.message,

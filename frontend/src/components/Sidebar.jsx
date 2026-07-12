@@ -28,6 +28,14 @@ function Sidebar() {
                 <Link to="/maintenance">Maintenance</Link>
                 <Link to="/reports">Reports</Link>
                 <Link to="/fuel">Fuel Logs</Link>
+                <Link to="/users">👥 Users</Link>
+                <Link to="/profile">👤 Profile</Link>
+                <Link to="/notifications">
+  🔔 Notifications
+</Link>
+<Link to="/audit">
+   📜 Audit Logs
+</Link>
             </nav>
         </div>
     );

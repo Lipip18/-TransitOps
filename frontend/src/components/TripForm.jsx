@@ -11,7 +11,9 @@ function TripForm({ onTripAdded }) {
     vehicle: "",
     driver: "",
     cargoWeight: "",
+    cargoType: "",
     plannedDistance: "",
+    estimatedDuration: "",
   });
 
   useEffect(() => {
@@ -20,138 +22,204 @@ function TripForm({ onTripAdded }) {
   }, []);
 
   const fetchVehicles = async () => {
-    const { data } = await API.get("/vehicles");
-    setVehicles(
-      data.filter(
-        (v) => v.status === "Available"
-      )
-    );
+    try {
+      const { data } = await API.get("/vehicles");
+
+      setVehicles(
+        data.filter(
+          (vehicle) => vehicle.status === "Available"
+        )
+      );
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   const fetchDrivers = async () => {
-    const { data } = await API.get("/drivers");
-    setDrivers(
-      data.filter(
-        (d) => d.status === "Available"
-      )
-    );
+    try {
+      const { data } = await API.get("/drivers");
+
+      setDrivers(
+        data.filter(
+          (driver) => driver.status === "Available"
+        )
+      );
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     try {
-      await API.post("/trips", formData);
+      await API.post("/trips", {
+        ...formData,
+        cargoWeight: Number(formData.cargoWeight),
+        plannedDistance: Number(formData.plannedDistance),
+        estimatedDuration: Number(formData.estimatedDuration),
+      });
 
-      alert("Trip Created");
+      alert("Trip created successfully.");
+
+      setFormData({
+        source: "",
+        destination: "",
+        vehicle: "",
+        driver: "",
+        cargoWeight: "",
+        cargoType: "",
+        plannedDistance: "",
+        estimatedDuration: "",
+      });
 
       onTripAdded();
-    } catch (err) {
+      fetchVehicles();
+      fetchDrivers();
+
+    } catch (error) {
+
       alert(
-        err.response?.data?.message ||
-          "Failed"
+        error.response?.data?.message ||
+          "Failed to create trip."
       );
+
     }
   };
 
   return (
-    <form onSubmit={handleSubmit}>
-      <h3>Create Trip</h3>
+    <form
+      onSubmit={handleSubmit}
+      style={{
+        border: "1px solid #ddd",
+        padding: "20px",
+        borderRadius: "10px",
+        marginBottom: "25px",
+        background: "#fff",
+      }}
+    >
+      <h2>Create Trip</h2>
 
       <input
+        name="source"
         placeholder="Source"
         value={formData.source}
-        onChange={(e) =>
-          setFormData({
-            ...formData,
-            source: e.target.value,
-          })
-        }
+        onChange={handleChange}
+        required
       />
 
+      <br />
+      <br />
+
       <input
+        name="destination"
         placeholder="Destination"
         value={formData.destination}
-        onChange={(e) =>
-          setFormData({
-            ...formData,
-            destination:
-              e.target.value,
-          })
-        }
+        onChange={handleChange}
+        required
       />
 
+      <br />
+      <br />
+
       <input
+        name="cargoWeight"
         type="number"
-        placeholder="Cargo Weight"
+        placeholder="Cargo Weight (kg)"
         value={formData.cargoWeight}
-        onChange={(e) =>
-          setFormData({
-            ...formData,
-            cargoWeight:
-              e.target.value,
-          })
-        }
+        onChange={handleChange}
+        required
       />
 
+      <br />
+      <br />
+
       <input
-        type="number"
-        placeholder="Distance"
-        value={
-          formData.plannedDistance
-        }
-        onChange={(e) =>
-          setFormData({
-            ...formData,
-            plannedDistance:
-              e.target.value,
-          })
-        }
+        name="cargoType"
+        placeholder="Cargo Type"
+        value={formData.cargoType}
+        onChange={handleChange}
       />
+
+      <br />
+      <br />
+
+      <input
+        name="plannedDistance"
+        type="number"
+        placeholder="Planned Distance (km)"
+        value={formData.plannedDistance}
+        onChange={handleChange}
+        required
+      />
+
+      <br />
+      <br />
+
+      <input
+        name="estimatedDuration"
+        type="number"
+        placeholder="Estimated Duration (minutes)"
+        value={formData.estimatedDuration}
+        onChange={handleChange}
+      />
+
+      <br />
+      <br />
 
       <select
-        onChange={(e) =>
-          setFormData({
-            ...formData,
-            vehicle: e.target.value,
-          })
-        }
+        name="vehicle"
+        value={formData.vehicle}
+        onChange={handleChange}
+        required
       >
-        <option>
+        <option value="">
           Select Vehicle
         </option>
 
-        {vehicles.map((v) => (
+        {vehicles.map((vehicle) => (
           <option
-            key={v._id}
-            value={v._id}
+            key={vehicle._id}
+            value={vehicle._id}
           >
-            {v.vehicleName}
+            {vehicle.vehicleName} (
+            {vehicle.registrationNumber})
           </option>
         ))}
       </select>
 
+      <br />
+      <br />
+
       <select
-        onChange={(e) =>
-          setFormData({
-            ...formData,
-            driver: e.target.value,
-          })
-        }
+        name="driver"
+        value={formData.driver}
+        onChange={handleChange}
+        required
       >
-        <option>
+        <option value="">
           Select Driver
         </option>
 
-        {drivers.map((d) => (
+        {drivers.map((driver) => (
           <option
-            key={d._id}
-            value={d._id}
+            key={driver._id}
+            value={driver._id}
           >
-            {d.name}
+            {driver.name}
           </option>
         ))}
       </select>
+
+      <br />
+      <br />
 
       <button type="submit">
         Create Trip

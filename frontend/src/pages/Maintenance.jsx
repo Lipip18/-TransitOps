@@ -3,47 +3,43 @@ import MaintenanceForm from "../components/MaintenanceForm";
 import API from "../services/api";
 
 function Maintenance() {
-  const [maintenanceLogs, setLogs] =
-    useState([]);
+  const [maintenanceLogs, setMaintenanceLogs] = useState([]);
 
   useEffect(() => {
-    fetchLogs();
+    fetchMaintenanceLogs();
   }, []);
 
-  const fetchLogs = async () => {
+  const fetchMaintenanceLogs = async () => {
     try {
-      const { data } =
-        await API.get("/maintenance");
-
-      setLogs(data);
+      const { data } = await API.get("/maintenance");
+      setMaintenanceLogs(data);
     } catch (error) {
-      console.log(error);
+      console.error(error);
+      alert("Failed to load maintenance records.");
     }
   };
 
-  const closeMaintenance =
-    async (id) => {
-      try {
-        await API.put(
-          `/maintenance/${id}/close`
-        );
+  const completeMaintenance = async (id) => {
+    try {
+      await API.put(`/maintenance/${id}/complete`);
 
-        fetchLogs();
-      } catch (error) {
-        console.log(error);
-      }
-    };
+      alert("Maintenance completed successfully.");
+
+      fetchMaintenanceLogs();
+    } catch (error) {
+      alert(
+        error.response?.data?.message ||
+          "Unable to complete maintenance."
+      );
+    }
+  };
 
   return (
-    <div style={{ padding: 20 }}>
-      <h1>
-        Maintenance Management
-      </h1>
+    <div style={{ padding: "20px" }}>
+      <h1>Maintenance Management</h1>
 
       <MaintenanceForm
-        onMaintenanceAdded={
-          fetchLogs
-        }
+        onMaintenanceAdded={fetchMaintenanceLogs}
       />
 
       <br />
@@ -51,57 +47,89 @@ function Maintenance() {
       <table
         border="1"
         cellPadding="10"
+        style={{
+          width: "100%",
+          borderCollapse: "collapse",
+          background: "white",
+        }}
       >
-        <thead>
+        <thead
+          style={{
+            background: "#1e293b",
+            color: "white",
+          }}
+        >
           <tr>
             <th>Vehicle</th>
-            <th>Type</th>
+            <th>Maintenance Type</th>
+            <th>Description</th>
             <th>Cost</th>
             <th>Status</th>
+            <th>Start Date</th>
+            <th>Completed Date</th>
             <th>Action</th>
           </tr>
         </thead>
 
         <tbody>
-          {maintenanceLogs.map(
-            (log) => (
+          {maintenanceLogs.length > 0 ? (
+            maintenanceLogs.map((log) => (
               <tr key={log._id}>
                 <td>
-                  {log.vehicle
-                    ?.vehicleName ||
-                    "N/A"}
+                  {log.vehicle?.vehicleName || "N/A"}
+                </td>
+
+                <td>{log.maintenanceType}</td>
+
+                <td>{log.description}</td>
+
+                <td>₹{log.cost}</td>
+
+                <td>{log.status}</td>
+
+                <td>
+                  {log.startDate
+                    ? new Date(
+                        log.startDate
+                      ).toLocaleDateString()
+                    : "-"}
                 </td>
 
                 <td>
-                  {
-                    log.maintenanceType
-                  }
+                  {log.completedDate
+                    ? new Date(
+                        log.completedDate
+                      ).toLocaleDateString()
+                    : "-"}
                 </td>
 
                 <td>
-                  ₹{log.cost}
-                </td>
-
-                <td>
-                  {log.status}
-                </td>
-
-                <td>
-                  {log.status ===
-                    "Active" && (
+                  {log.status === "Active" ? (
                     <button
                       onClick={() =>
-                        closeMaintenance(
-                          log._id
-                        )
+                        completeMaintenance(log._id)
                       }
                     >
-                      Close
+                      Complete
                     </button>
+                  ) : (
+                    "✔ Completed"
                   )}
                 </td>
               </tr>
-            )
+            ))
+          ) : (
+            <tr>
+              <td
+                colSpan="8"
+                style={{
+                  textAlign: "center",
+                  padding: "20px",
+                }}
+              >
+                No maintenance records found.
+              </td>
+            </tr>
           )}
         </tbody>
       </table>

@@ -7,8 +7,8 @@ function MaintenanceForm({ onMaintenanceAdded }) {
   const [formData, setFormData] = useState({
     vehicle: "",
     maintenanceType: "",
+    description: "",
     cost: "",
-    notes: "",
   });
 
   useEffect(() => {
@@ -19,106 +19,126 @@ function MaintenanceForm({ onMaintenanceAdded }) {
     try {
       const { data } = await API.get("/vehicles");
 
-      const availableVehicles = data.filter(
-        (vehicle) =>
-          vehicle.status === "Available"
+      setVehicles(
+        data.filter(
+          (vehicle) => vehicle.status === "Available"
+        )
       );
-
-      setVehicles(availableVehicles);
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
+  };
+
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    try {
-      await API.post(
-        "/maintenance",
-        formData
-      );
+    if (
+      !formData.vehicle ||
+      !formData.maintenanceType ||
+      !formData.description ||
+      !formData.cost
+    ) {
+      return alert("Please fill all fields.");
+    }
 
-      alert("Maintenance Created");
+    try {
+      await API.post("/maintenance", formData);
+
+      alert("Maintenance started successfully.");
 
       setFormData({
         vehicle: "",
         maintenanceType: "",
+        description: "",
         cost: "",
-        notes: "",
       });
 
-      onMaintenanceAdded();
+      fetchVehicles();
+
+      if (onMaintenanceAdded) {
+        onMaintenanceAdded();
+      }
+
     } catch (error) {
-      console.log(error);
-      alert("Failed");
+      alert(
+        error.response?.data?.message ||
+          "Failed to create maintenance."
+      );
     }
   };
 
   return (
-    <form onSubmit={handleSubmit}>
-      <h3>Create Maintenance</h3>
+    <form
+      onSubmit={handleSubmit}
+      style={{
+        background: "#fff",
+        padding: "20px",
+        borderRadius: "8px",
+        marginBottom: "25px",
+      }}
+    >
+      <h3>Start Vehicle Maintenance</h3>
 
       <select
+        name="vehicle"
         value={formData.vehicle}
-        onChange={(e) =>
-          setFormData({
-            ...formData,
-            vehicle: e.target.value,
-          })
-        }
+        onChange={handleChange}
       >
-        <option value="">
-          Select Vehicle
-        </option>
+        <option value="">Select Vehicle</option>
 
         {vehicles.map((vehicle) => (
           <option
             key={vehicle._id}
             value={vehicle._id}
           >
-            {vehicle.vehicleName}
+            {vehicle.vehicleName} (
+            {vehicle.registrationNumber})
           </option>
         ))}
       </select>
 
+      <br />
+      <br />
+
       <input
         type="text"
+        name="maintenanceType"
         placeholder="Maintenance Type"
-        value={
-          formData.maintenanceType
-        }
-        onChange={(e) =>
-          setFormData({
-            ...formData,
-            maintenanceType:
-              e.target.value,
-          })
-        }
+        value={formData.maintenanceType}
+        onChange={handleChange}
       />
+
+      <br />
+      <br />
+
+      <textarea
+        name="description"
+        rows="4"
+        placeholder="Maintenance Description"
+        value={formData.description}
+        onChange={handleChange}
+      />
+
+      <br />
+      <br />
 
       <input
         type="number"
+        name="cost"
         placeholder="Cost"
         value={formData.cost}
-        onChange={(e) =>
-          setFormData({
-            ...formData,
-            cost: e.target.value,
-          })
-        }
+        onChange={handleChange}
       />
 
-      <textarea
-        placeholder="Notes"
-        value={formData.notes}
-        onChange={(e) =>
-          setFormData({
-            ...formData,
-            notes: e.target.value,
-          })
-        }
-      />
+      <br />
+      <br />
 
       <button type="submit">
         Start Maintenance
