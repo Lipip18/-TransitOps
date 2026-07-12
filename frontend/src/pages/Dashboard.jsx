@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import FleetChart from "../components/FleetChart";
 import KPIcard from "../components/KPIcard";
 import API from "../services/api";
 
@@ -61,6 +62,15 @@ function Dashboard() {
             stats.fleetUtilization
           }
         />
+        <FleetChart
+  available={
+    stats.availableVehicles
+  }
+  maintenance={
+    stats.vehiclesInMaintenance
+  }
+  active={stats.activeTrips}
+/>
       </div>
     </div>
   );
